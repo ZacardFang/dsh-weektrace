@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <!-- Weektrace: one continuous W-shaped work trail with three checkpoints.
+       The cream under-stroke keeps the ink route legible on light and dark tiles. -->
+  <path d="M5.2 8.2 12.2 28 18 16.4 23.8 28 30.8 8.2" stroke="#F7F3E8" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5.2 8.2 12.2 28 18 16.4 23.8 28 30.8 8.2" stroke="#19372C" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="5.2" cy="8.2" r="2.7" fill="#C8F46A" stroke="#19372C" stroke-width="1.8"/>
+  <circle cx="18" cy="16.4" r="2.7" fill="#F7F3E8" stroke="#19372C" stroke-width="1.8"/>
+  <circle cx="30.8" cy="8.2" r="2.7" fill="#C8F46A" stroke="#19372C" stroke-width="1.8"/>
+</svg>

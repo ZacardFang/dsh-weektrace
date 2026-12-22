@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Weektrace",
+    "description": "Detects the coding agents actually present on this machine (DSH, OpenCode, Codex, Pi, Antigravity, Claude Code, and more) and turns last week's work into a sourced, reviewable weekly draft every Monday at 11:00. Below the masthead is one complete work card matching the editor's desk height. Its compressed top third puts the flip-through weekly calendar at left and merges the title, status, key numbers and detected agent sources into one brief at right. The lower two thirds hold a work-item list and the selected-item detail. Approve, rewrite, or add your own items, then finalize a traceable version and export a beautiful offline, single-file share page. Open Weektrace from the sidebar. Data never leaves this machine."
+  }
+}
