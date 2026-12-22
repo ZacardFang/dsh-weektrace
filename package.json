@@ -1,6 +1,6 @@
 {
   "name": "@zacardfang/dsh-weektrace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "周迹 Weektrace — auto-detect local agent work, review it, finalize and share a weekly journal.",
   "license": "MIT",
@@ -10,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ZacardFang/dsh-weektrace.git"
+    "url": "git+https://github.com/ZacardFang/dsh-weektrace.git"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org",

@@ -24,7 +24,7 @@
 
 1. 打开 DSH 的 **插件 → 添加插件**。
 2. 安装源选择 **npm 官方源**。如果使用中国大陆镜像，可在镜像同步该版本后选择镜像源；提示找不到版本时改用 npm 官方源。
-3. 输入 `@zacardfang/dsh-weektrace@0.1.0`。
+3. 输入 `@zacardfang/dsh-weektrace@0.1.1`。
 4. 刷新页面，在左侧栏打开 **周迹**。
 
 npm 公共包不需要 PAT、`.npmrc` 鉴权或登录；也不需要构建步骤、额外 npm 依赖或 API Key。
@@ -46,7 +46,7 @@ cd weektrace-plugin
 npm pack --pack-destination dist
 ```
 
-把生成的 `zacardfang-dsh-weektrace-0.1.0.tgz` 发给同事，让其在 DSH **插件 → 添加插件** 中选择该文件。每个人打开后看到的是**自己本机**的会话与工作周迹，数据互不相通。
+把生成的 `zacardfang-dsh-weektrace-0.1.1.tgz` 发给同事，让其在 DSH **插件 → 添加插件** 中选择该文件。每个人打开后看到的是**自己本机**的会话与工作周迹，数据互不相通。
 
 ## 第一次使用
 
