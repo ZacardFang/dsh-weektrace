@@ -1,6 +1,6 @@
 {
   "name": "@zacardfang/dsh-weektrace",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "description": "周迹 Weektrace — auto-detect local agent work, review it, finalize and share a weekly journal.",
   "license": "MIT",
@@ -52,7 +52,7 @@
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check index.js && node --check src/time.js && node --check src/discover.js && node --check src/store.js && node --check src/share.js && node --check src/workbench.js && node --check src/sources/common.js && node --check src/sources/index.js && node --check src/sources/opencode.js && node --check src/sources/codex.js && node --check src/sources/antigravity.js && node --check src/sources/pi.js && node --check src/sources/claude-code.js && node --check client.js",
+    "check": "node --check index.js && node --check src/time.js && node --check src/discover.js && node --check src/store.js && node --check src/share.js && node --check src/summary.js && node --check src/workbench.js && node --check src/sources/common.js && node --check src/sources/index.js && node --check src/sources/opencode.js && node --check src/sources/codex.js && node --check src/sources/antigravity.js && node --check src/sources/pi.js && node --check src/sources/claude-code.js && node --check src/sources/workbuddy.js && node --check client.js",
     "pack:local": "npm pack --pack-destination dist"
   }
 }

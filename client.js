@@ -11,9 +11,9 @@ window.__ModuleLoader__.load({
     const API = '/api/weektrace'
     const NS = 'weektrace'
     const ART = { acid: '#c8f46a', ink: '#172119', forest: '#19372c', ember: '#ec6b45' }
-    const SOURCE_LABELS = { dsh: 'DSH', opencode: 'OpenCode', codex: 'Codex', antigravity: 'Antigravity', pi: 'Pi', 'claude-code': 'Claude Code' }
-    const SOURCE_INITIALS = { dsh: 'D', opencode: 'OC', codex: 'CX', antigravity: 'AG', pi: 'PI', 'claude-code': 'CC' }
-    const SOURCE_ORDER = ['dsh', 'codex', 'opencode', 'pi', 'antigravity', 'claude-code']
+    const SOURCE_LABELS = { dsh: 'DSH', opencode: 'OpenCode', codex: 'Codex', antigravity: 'Antigravity', pi: 'Pi', 'claude-code': 'Claude Code', workbuddy: 'WorkBuddy' }
+    const SOURCE_INITIALS = { dsh: 'D', opencode: 'OC', codex: 'CX', antigravity: 'AG', pi: 'PI', 'claude-code': 'CC', workbuddy: 'WB' }
+    const SOURCE_ORDER = ['dsh', 'codex', 'opencode', 'pi', 'antigravity', 'claude-code', 'workbuddy']
 
     function sourceOf(value) {
       return value && SOURCE_LABELS[value] ? value : 'dsh'
@@ -91,8 +91,14 @@ window.__ModuleLoader__.load({
       'titleLabel': '工作项标题',
       'projectLabel': '项目 / 主题',
       'statusLabel': '当前进展',
-      'progressLabel': '进展要点',
+      'problemLabel': '解决了什么问题',
+      'problemHint': '留空则自动摘自你在会话里提出的问题。',
+      'progressLabel': '实现了什么能力',
       'progressHint': '每行一条，最多 6 条。',
+      'progressEmpty': '暂未记录交付结果。',
+      'risksLabel': '风险项',
+      'risksHint': '每行一条，最多 3 条。留空则自动摘自会话里的风险与限制。',
+      'risksEmpty': '暂未记录风险。',
       'newItemTitle': '补充一项',
       'newItemSub': '有些进展没有被自动发现，值得由你亲手写下。',
       'editItemTitle': '修改这一项',
@@ -188,8 +194,10 @@ window.__ModuleLoader__.load({
       'shareConcise': '简洁分享版：只保留题眼、工作项与汇总数字，不含证据明细、工具名称、文件路径和会话 ID。',
       'shareConciseShort': '简洁分享（略去证据明细）',
       'discardChanges': '当前有尚未保存的修改，确定放弃吗？',
-      'progressTooMany': '进展要点最多 6 条，请合并或删去多余的行。',
-      'progressTooLong': '单条进展不能超过 220 个字符，请精简后再保存。',
+      'progressTooMany': '实现了什么能力：最多 6 条，请合并或删去多余的行。',
+      'progressTooLong': '单条能力不能超过 220 个字符，请精简后再保存。',
+      'risksTooMany': '风险项：最多 3 条，请合并或删去多余的行。',
+      'risksTooLong': '单条风险不能超过 220 个字符，请精简后再保存。',
       'sourcesTitle': '本周来源',
       'sourcesScanned': '本机发现 {n} 个来源',
       'sourceItems': '{n} 项',
@@ -276,8 +284,14 @@ window.__ModuleLoader__.load({
       'titleLabel': 'Work item title',
       'projectLabel': 'Project / theme',
       'statusLabel': 'Progress',
-      'progressLabel': 'Progress highlights',
+      'problemLabel': 'What it solved',
+      'problemHint': 'Leave empty to quote the question you raised in the session.',
+      'progressLabel': 'What it can now do',
       'progressHint': 'One per line, up to six.',
+      'progressEmpty': 'No delivered capability recorded yet.',
+      'risksLabel': 'Risks and limits',
+      'risksHint': 'One per line, up to three. Empty means pulled from the session.',
+      'risksEmpty': 'No risks recorded yet.',
       'newItemTitle': 'Add an item',
       'newItemSub': 'Some progress was never discovered. Write it down yourself.',
       'editItemTitle': 'Edit this item',
@@ -373,8 +387,10 @@ window.__ModuleLoader__.load({
       'shareConcise': 'Concise share: headline, work items, and aggregate figures only. No evidence details, tool names, file paths, or session IDs.',
       'shareConciseShort': 'Concise share (omit evidence details)',
       'discardChanges': 'There are unsaved edits. Discard them?',
-      'progressTooMany': 'Keep progress highlights to six lines or fewer.',
-      'progressTooLong': 'One progress line exceeds 220 characters. Shorten it before saving.',
+      'progressTooMany': 'Keep the capability list to six lines or fewer.',
+      'progressTooLong': 'One capability line exceeds 220 characters. Shorten it before saving.',
+      'risksTooMany': 'Keep the risk list to three lines or fewer.',
+      'risksTooLong': 'One risk line exceeds 220 characters. Shorten it before saving.',
       'sourcesTitle': 'Sources this week',
       'sourcesScanned': '{n} agents detected',
       'sourceItems': '{n} items',
@@ -452,6 +468,7 @@ window.__ModuleLoader__.load({
         spark: ['M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z', 'M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z'],
         open: ['M14 5h5v5', 'M19 5l-8 8', 'M11 6H6v12h12v-5'],
         settings: ['M4 7h9', 'M17 7h3', 'M4 17h3', 'M11 17h9', 'M15 4.5v5', 'M7 14.5v5'],
+        alert: ['M12 3.8l9.1 15.8H2.9z', 'M12 9.6v4.4', 'M12 16.9v.1'],
       }
       return h('svg', {
         viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor',
@@ -573,9 +590,14 @@ window.__ModuleLoader__.load({
       const initialProject = initial?.origin === 'manual' ? '' : (initial?.project === '我的补充' ? '' : (initial?.project || ''))
       const [project, setProject] = useState(initialProject)
       const [status, setStatus] = useState(initial?.status || 'active')
-      const [progress, setProgress] = useState(initial ? (initial.progress || []).join('\n') : '')
+      const initialProgress = initial ? (initial.description?.capabilities?.length ? initial.description.capabilities : (initial.progress || [])).join('\n') : ''
+      const [progress, setProgress] = useState(initialProgress)
+      const initialProblem = initial?.problem || initial?.description?.problem || ''
+      const [problem, setProblem] = useState(initialProblem)
+      const initialRisks = (initial ? (initial.description?.risks?.length ? initial.description.risks : (initial.risks || [])) : []).join('\n')
+      const [risks, setRisks] = useState(initialRisks)
       const [localError, setLocalError] = useState('')
-      const dirty = title !== (initial?.title || '') || project !== initialProject || status !== (initial?.status || 'active') || progress !== (initial ? (initial.progress || []).join('\n') : '')
+      const dirty = title !== (initial?.title || '') || project !== initialProject || status !== (initial?.status || 'active') || progress !== initialProgress || problem !== initialProblem || risks !== initialRisks
       useEffect(() => { if (onDirtyChange) onDirtyChange(dirty) }, [dirty])
       function submit(event) {
         event.preventDefault()
@@ -584,8 +606,14 @@ window.__ModuleLoader__.load({
         const lines = progress.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
         if (lines.length > 6) return setLocalError(t('progressTooMany'))
         if (lines.some((line) => line.length > 220)) return setLocalError(t('progressTooLong'))
+        const riskLines = risks.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+        if (riskLines.length > 3) return setLocalError(t('risksTooMany'))
+        if (riskLines.some((line) => line.length > 220)) return setLocalError(t('risksTooLong'))
         setLocalError('')
-        onSave({ title: title.trim(), project: project.trim() || (isNew ? '我的补充' : (initial?.project || '我的补充')), status, progress: lines })
+        const payload = { title: title.trim(), project: project.trim() || (isNew ? '我的补充' : (initial?.project || '我的补充')), status, progress: lines }
+        if (problem.trim() !== initialProblem) payload.problem = problem.trim()
+        if (risks.trim() !== initialRisks.trim()) payload.risks = riskLines
+        onSave(payload)
       }
       return h('form', { className: 'wf-editor', onSubmit: submit },
         h('div', { className: 'wf-editor-top' },
@@ -603,8 +631,14 @@ window.__ModuleLoader__.load({
             h('select', { value: status, onChange: (event) => setStatus(event.target.value) },
               ['delivered', 'active', 'waiting', 'exploring'].map((value) => h('option', { key: value, value }, t(`status.${value}`)))))),
         h('label', { className: 'wf-field wf-field-wide' },
+          h('span', null, t('problemLabel'), h('em', null, t('problemHint'))),
+          h('textarea', { value: problem, onChange: (event) => setProblem(event.target.value), rows: 2, maxLength: 200, placeholder: '这个任务要解决什么问题？' })),
+        h('label', { className: 'wf-field wf-field-wide' },
           h('span', null, t('progressLabel'), h('em', null, t('progressHint'))),
           h('textarea', { value: progress, onChange: (event) => setProgress(event.target.value), rows: 4, maxLength: 1600, placeholder: '写下一两条最值得被记住的进展…' })),
+        h('label', { className: 'wf-field wf-field-wide' },
+          h('span', null, t('risksLabel'), h('em', null, t('risksHint'))),
+          h('textarea', { value: risks, onChange: (event) => setRisks(event.target.value), rows: 2, maxLength: 663, placeholder: '还没解决的限制、可能出错的边界…' })),
         localError ? h('p', { className: 'wf-inline-error', role: 'alert' }, localError) : null,
         h('div', { className: 'wf-editor-actions' },
           !isNew && onRemove ? h('button', { type: 'button', className: 'wf-link-danger', onClick: onRemove }, t('removeFromWeek')) : h('span'),
@@ -639,6 +673,9 @@ window.__ModuleLoader__.load({
         h('button', { type: 'button', className: 'wf-btn wf-btn-ghost wf-btn-small', disabled: busy, onClick: () => onEdit(item) }, h(Icon, { name: 'edit', size: 14 }), t('edit'))) : null
       const reviewedActions = !readOnly && item.reviewStatus !== 'pending' ? h('div', { className: 'wf-item-actions' },
         h('button', { type: 'button', className: 'wf-btn wf-btn-ghost wf-btn-small', disabled: busy, onClick: () => onEdit(item) }, h(Icon, { name: 'edit', size: 14 }), t('edit'))) : null
+      const description = item.description || { problem: '', capabilities: [], risks: [] }
+      const capabilities = description.capabilities || []
+      const risks = description.risks || []
       return h('article', { className: 'wf-item', 'data-wf-item': item.id },
         h('div', { className: 'wf-item-index', 'aria-hidden': 'true' }, String(index + 1).padStart(2, '0')),
         h('div', { className: 'wf-item-main' },
@@ -648,7 +685,16 @@ window.__ModuleLoader__.load({
             h('span', { className: 'wf-item-meta' }, item.origin === 'manual' ? t('manual') : `${item.project || '本机'} · ${text(t, 'evidenceTurns', { n: item.stats?.turns ?? 0 })} · ${text(t, 'evidenceCalls', { n: item.stats?.toolCalls ?? 0 })}`),
             h(ReviewPill, { status: item.reviewStatus, t })),
           h('h3', { className: 'wf-item-title', tabIndex: -1 }, item.title),
-          h('ul', { className: 'wf-progress' }, (item.progress || []).map((line, i) => h('li', { key: i }, line))),
+          h('div', { className: 'wf-desc' },
+            description.problem ? h('p', { className: 'wf-desc-lede' }, description.problem) : null,
+            capabilities.length || risks.length
+              ? h('ol', { className: 'wf-desc-points' },
+                  capabilities.map((line, i) => h('li', { key: `c${i}` }, line)),
+                  risks.map((line, i) => h('li', { key: `r${i}`, className: 'wf-desc-risk' },
+                    h('span', { className: 'wf-sr' }, t('risksLabel')),
+                    h('span', { className: 'wf-desc-risk-mark', 'aria-hidden': 'true' }, h(Icon, { name: 'alert', size: 12 })),
+                    h('span', null, line))))
+              : h('p', { className: 'wf-desc-empty' }, t('progressEmpty'))),
           pendingActions,
           reviewedActions,
           h('details', { className: 'wf-evidence' },
@@ -751,9 +797,16 @@ window.__ModuleLoader__.load({
       '.wf-review-approved{background:color-mix(in srgb,var(--wf-good) 13%,var(--wf-surface));color:var(--wf-good)}',
       '.wf-review-edited{background:color-mix(in srgb,var(--wf-accent) 17%,var(--wf-surface));color:var(--wf-ink)}',
       '.wf-item-title{font-family:var(--wf-serif);font-size:26px;line-height:1.3;font-weight:600;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance;overflow-wrap:anywhere}',
-      '.wf-progress{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-direction:column;gap:8px}',
-      '.wf-progress li{position:relative;padding-left:18px;font-size:13px;line-height:1.75;color:color-mix(in srgb,var(--wf-ink) 86%,var(--wf-muted));overflow-wrap:anywhere}',
-      '.wf-progress li:before{content:"";position:absolute;left:0;top:.82em;width:8px;height:2px;border-radius:2px;background:var(--wf-accent)}',
+      '.wf-desc{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}',
+      '.wf-desc-lede{margin:0;font-family:var(--wf-serif);font-size:15px;line-height:1.6;letter-spacing:-.008em;color:color-mix(in srgb,var(--wf-ink) 80%,var(--wf-muted));overflow-wrap:anywhere}',
+      '.wf-desc-points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:wf-pt}',
+      '.wf-desc-points>li{counter-increment:wf-pt;position:relative;padding-left:25px;font-size:13.5px;line-height:1.65;color:color-mix(in srgb,var(--wf-ink) 90%,var(--wf-muted));overflow-wrap:anywhere}',
+      '.wf-desc-points>li:before{content:counter(wf-pt) ".";position:absolute;left:0;top:0;width:19px;font-family:var(--wf-serif);font-size:13.5px;line-height:1.65;color:var(--wf-muted);font-variant-numeric:tabular-nums}',
+      '.wf-desc-points>li.wf-desc-risk{counter-increment:none}',
+      '.wf-desc-points>li.wf-desc-risk:before{content:none}',
+      '.wf-desc-risk-mark{position:absolute;left:0;top:4px;display:inline-flex;color:var(--wf-warn)}',
+      '.wf-desc-empty{margin:0;font-size:13px;line-height:1.65;color:var(--wf-muted)}',
+      '.wf-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}',
       '.wf-item-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 12px}',
       '.wf-evidence{border-top:1px dashed var(--wf-line);padding-top:12px;margin-top:5px}',
       '.wf-evidence summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:11px;color:var(--wf-muted);font-weight:600;width:fit-content;max-width:100%}',
@@ -810,6 +863,7 @@ window.__ModuleLoader__.load({
       '[data-source="antigravity"]{--wf-src:var(--wf-ink)}',
       '[data-source="pi"]{--wf-src:color-mix(in srgb,var(--wf-accent) 55%,var(--wf-warn))}',
       '[data-source="claude-code"]{--wf-src:var(--wf-bad)}',
+      '[data-source="workbuddy"]{--wf-src:#4b78e8}',
       '.wf-side{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px;min-width:0}',
       '.wf-card{border:1px solid var(--wf-line);border-radius:20px;background:var(--wf-surface);padding:22px 21px 21px;box-shadow:0 8px 22px color-mix(in srgb,var(--wf-ink) 4%,transparent)}',
       '.wf-card h3{font-family:var(--wf-serif);font-size:23px;line-height:1.25;font-weight:600;letter-spacing:-.025em;margin:6px 0 0}',
@@ -937,7 +991,6 @@ window.__ModuleLoader__.load({
       '.wf-focus .wf-item{display:block;border:0;padding:0}',
       '.wf-focus .wf-item-index{display:none}',
       '.wf-focus .wf-item-title{font-size:31px;line-height:1.25;margin-bottom:14px}',
-      '.wf-focus .wf-progress li{font-size:13.5px}',
       '.wf-focus .wf-editor{margin:0}',
       '.wf-work-card{border:1px solid var(--wf-line);border-radius:22px;background:var(--wf-surface);padding:23px 23px 8px;box-shadow:0 8px 22px color-mix(in srgb,var(--wf-ink) 4%,transparent);min-width:0}',
       '.wf-work-card-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:0}',
@@ -983,8 +1036,8 @@ window.__ModuleLoader__.load({
       '.wf-cover-compact .wf-cover-nav-btn{width:18px;height:18px}',
       '.wf-cover-compact .wf-cover-pos{font-size:5.8px;letter-spacing:.04em;padding:1px 2px}',
       '.wf-issue-top .wf-sources{margin:10px 0 0;height:auto;min-height:0;overflow:visible;padding:8px 0 0;border:0;border-top:1px dashed var(--wf-line);border-radius:0;background:transparent;opacity:.72;transition:opacity .16s ease}',
-      '.wf-issue-top .wf-source-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,25px);grid-auto-rows:25px;gap:4px;max-height:54px;overflow:hidden}',
-      '.wf-issue-top .wf-source-card{display:inline-flex;align-items:center;min-width:0;overflow:hidden;padding:3px 6px;gap:5px;border-radius:7px;border-color:color-mix(in srgb,var(--wf-line) 72%,transparent);background:transparent;line-height:1.2}',
+      '.wf-issue-top .wf-source-list{display:flex;flex-wrap:wrap;gap:4px 6px;max-height:54px;overflow:hidden}',
+      '.wf-issue-top .wf-source-card{display:inline-flex;align-items:center;min-width:0;overflow:hidden;flex:0 0 auto;min-height:25px;padding:3px 6px;gap:5px;border-radius:7px;border-color:color-mix(in srgb,var(--wf-line) 72%,transparent);background:transparent;line-height:1.2}',
       '.wf-issue-brief{min-width:0;display:flex;flex-direction:column;min-height:0;height:184px;overflow:hidden}',
       '.wf-brief-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:2px}',
       '.wf-brief-title-row h2{font-family:var(--wf-serif);font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:2px 0 0}',
@@ -1008,7 +1061,7 @@ window.__ModuleLoader__.load({
       '.wf-work-item-no{font-family:var(--wf-serif);font-size:19px;line-height:1;color:var(--wf-muted);width:23px;flex:none;letter-spacing:-.04em}',
       '.wf-work-item.on .wf-work-item-no{color:var(--wf-ink)}',
       '.wf-work-item-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}',
-      '.wf-work-item-title{font-family:var(--wf-serif);font-size:14px;line-height:1.33;font-weight:600;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+      '.wf-work-item-title{font-family:var(--wf-serif);font-size:14px;line-height:1.33;font-weight:600;letter-spacing:-.015em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.wf-work-item-meta{display:flex;align-items:center;gap:4px;font:500 8.5px/1.3 var(--wf-mono);color:var(--wf-muted);white-space:nowrap;overflow:hidden}',
       '.wf-work-item-state{width:6px;height:6px;border-radius:99px;flex:none;background:var(--wf-muted)}',
       '.wf-work-item-state.review-pending{background:var(--wf-warn)}',
@@ -1024,7 +1077,7 @@ window.__ModuleLoader__.load({
 
       '.wf-work-item:focus-visible{outline:2px solid var(--wf-accent);outline-offset:2px}',
       '@media(max-width:1040px){.wf-workspace{--wf-desk-h:auto}.wf-work-card,.wf-side .wf-card{height:auto;overflow:visible}.wf-main-col{display:block}.wf-work-body{flex:none;grid-template-rows:auto}.wf-work-list{max-height:320px}.wf-work-detail{max-height:none;overflow:visible;padding-right:0}}',
-      '@media(max-width:720px){.wf-work-card{padding:16px 14px 8px}.wf-issue-top{grid-template-columns:1fr;gap:12px}.wf-issue-brief{height:auto;overflow:visible}.wf-issue-top .wf-sources{height:auto;max-height:none}.wf-issue-top .wf-source-list{grid-template-columns:repeat(2,minmax(0,1fr))}.wf-work-body{grid-template-columns:1fr;gap:14px}.wf-brief-title-row h2{font-size:21px}.wf-work-list{flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;padding:6px}.wf-work-item{flex:0 0 174px;align-items:flex-start}.wf-work-detail{overflow:visible}}',
+      '@media(max-width:720px){.wf-work-card{padding:16px 14px 8px}.wf-issue-top{grid-template-columns:1fr;gap:12px}.wf-issue-brief{height:auto;overflow:visible}.wf-issue-top .wf-sources{height:auto;max-height:none}wf-work-body{grid-template-columns:1fr;gap:14px}.wf-brief-title-row h2{font-size:21px}.wf-work-list{flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;padding:6px}.wf-work-item{flex:0 0 174px;align-items:flex-start}.wf-work-detail{overflow:visible}}',
       '@media(prefers-reduced-motion:reduce){.wf-root{scroll-behavior:auto}*{animation:none!important;transition:none!important}}',
     ].join('\n')
 
@@ -1284,6 +1337,13 @@ window.__ModuleLoader__.load({
       const activeItem = editingItem && editingItem !== 'new'
         ? (shownItems.find((item) => item.id === editingItem) || chosenItem)
         : chosenItem
+
+      useEffect(() => {
+        // Switching items starts the detail pane at the top again; otherwise the
+        // previous item's scroll offset cuts the new title in half.
+        const detail = rootRef.current?.querySelector('.wf-work-detail')
+        if (detail) detail.scrollTop = 0
+      }, [activeItem?.id])
 
       useEffect(() => {
         if (!justFinalized) return undefined

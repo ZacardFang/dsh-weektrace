@@ -10,6 +10,7 @@ import { discoverCodex } from '../src/sources/codex.js'
 import { discoverAntigravity } from '../src/sources/antigravity.js'
 import { discoverClaudeCode } from '../src/sources/claude-code.js'
 import { discoverPi } from '../src/sources/pi.js'
+import { discoverWorkBuddy } from '../src/sources/workbuddy.js'
 import { detectSourceIds } from '../src/sources/index.js'
 import { WeektraceStore } from '../src/store.js'
 import { fakeQuery, rootSession, tempDir, NOW_AFTER_TRIGGER, PRIOR_MONDAY, TZ } from './helpers.mjs'
@@ -136,6 +137,38 @@ async function piFixture(home) {
   ])
 }
 
+async function workbuddyFixture(home) {
+  const root = path.join(home, '.workbuddy')
+  const projectDir = path.join(root, 'projects', '-Users-demo-workbuddyproj')
+  await fs.mkdir(projectDir, { recursive: true })
+  const db = new DatabaseSync(path.join(root, 'workbuddy.db'))
+  db.exec(`
+    create table sessions(
+      id text primary key, title text, custom_title text, cwd text, status text,
+      created_at integer, updated_at integer, last_activity_at integer,
+      deleted_at integer, transport text, conversation_origin text, is_playground integer
+    )
+  `)
+  const insert = db.prepare('insert into sessions (id, title, custom_title, cwd, status, created_at, updated_at, last_activity_at, deleted_at, transport, conversation_origin, is_playground) values (?,?,?,?,?,?,?,?,?,?,?,?)')
+  insert.run('wb-session-1', 'WorkBuddy 会话导出', null, '/Users/demo/workbuddyproj', 'completed',
+    AT('2026-12-17T03:00:00Z'), AT('2026-12-17T03:10:00Z'), AT('2026-12-17T03:10:00Z'), null, 'local', 'workbuddy-app', 0)
+  insert.run('wb-cloud-1', '云端会话', null, '/Users/demo/cloudproj', 'completed',
+    AT('2026-12-17T03:00:00Z'), AT('2026-12-17T03:10:00Z'), AT('2026-12-17T03:10:00Z'), null, 'cloud', 'workbuddy-app', 0)
+  db.close()
+  await writeJsonLines(path.join(projectDir, 'wb-session-1.jsonl'), [
+    { type: 'session-meta', id: 'wb-session-1', cwd: '/Users/demo/workbuddyproj', timestamp: '2026-12-17T03:00:00Z' },
+    { type: 'message', role: 'user', timestamp: '2026-12-17T03:00:01Z', content: [{ type: 'input_text', text: '<system-reminder>内部提示</system-reminder>\n<user_query>给 WorkBuddy 增加会话导出</user_query>' }] },
+    { type: 'reasoning', timestamp: '2026-12-17T03:00:02Z', rawContent: [{ type: 'reasoning_text', text: '先看看会话格式' }] },
+    { type: 'message', role: 'assistant', timestamp: '2026-12-17T03:00:03Z', content: [{ type: 'output_text', text: '已实现 WorkBuddy 会话导出。' }, { type: 'tool_use', id: 'wb-call-1', name: 'Write', input: { file_path: '/Users/demo/workbuddyproj/src/workbuddy-export.js' } }] },
+    { type: 'message', role: 'user', timestamp: '2026-12-17T03:00:04Z', content: [{ type: 'tool_result', tool_use_id: 'wb-call-1', content: [{ type: 'text', text: 'ok' }] }] },
+    { type: 'message', role: 'assistant', timestamp: '2026-12-17T03:00:05Z', content: [{ type: 'output_text', text: '导出脚本已完成，可以通过 WorkBuddy 导出。' }] },
+  ])
+  await writeJsonLines(path.join(projectDir, 'wb-old-1.jsonl'), [
+    { type: 'message', role: 'user', timestamp: '2026-12-01T03:00:00Z', content: [{ type: 'text', text: '旧会话' }] },
+    { type: 'message', role: 'assistant', timestamp: '2026-12-01T03:00:01Z', content: [{ type: 'text', text: '旧内容' }, { type: 'tool_use', id: 'old-call', name: 'Write', input: { file_path: '/tmp/a.js' } }] },
+  ])
+}
+
 async function allFixtures() {
   const tmp = await tempDir()
   await codexFixture(tmp.dir)
@@ -228,6 +261,32 @@ test('Claude Code adapter supports root JSONL sessions and skips sidechains', as
     assert.equal(item.stats.filesModified, 1)
     assert.match(item.evidence.sessions[0].filesModified[0], /src\/claude-export\.js$/)
     assert.match(item.progress[0], /Claude Code 会话导出/)
+  } finally { await tmp.cleanup() }
+})
+
+test('WorkBuddy adapter reads local SQLite-backed JSONL sessions', async () => {
+  const tmp = await tempDir()
+  try {
+    await workbuddyFixture(tmp.dir)
+    const result = await discoverWorkBuddy({ weekStart: WEEK_START, startMs: BOUNDS.startMs, endMs: BOUNDS.endMs, timeZone: TZ, nowMs: NOW, homeDir: tmp.dir })
+    assert.equal(result.source, 'workbuddy')
+    assert.equal(result.available, true)
+    assert.equal(result.items.length, 1)
+    const item = result.items[0]
+    assert.equal(item.source, 'workbuddy')
+    assert.equal(item.title, 'WorkBuddy 会话导出')
+    assert.equal(item.project, 'workbuddyproj')
+    assert.equal(item.stats.turns, 1)
+    assert.equal(item.stats.toolCalls, 1)
+    assert.equal(item.stats.toolFailures, 0)
+    assert.equal(item.stats.filesModified, 1)
+    assert.equal(item.stats.activeDays, 1)
+    assert.deepEqual(item.evidence.sessions[0].toolNames.map((tool) => tool.name), ['Write'])
+    assert.match(item.evidence.sessions[0].filesModified[0], /src\/workbuddy-export\.js$/)
+    assert.equal(item.evidence.sessions[0].userPrompts[0], '给 WorkBuddy 增加会话导出')
+    assert.match(item.progress.join(' '), /WorkBuddy/)
+    const found = detectSourceIds({ homeDir: tmp.dir, env: { PATH: '' }, sessionQuery: fakeQuery([]) })
+    assert.ok(found.includes('workbuddy'))
   } finally { await tmp.cleanup() }
 })
 

@@ -8,6 +8,7 @@ export const SOURCE_NAMES = {
   antigravity: 'Antigravity',
   pi: 'Pi',
   'claude-code': 'Claude Code',
+  workbuddy: 'WorkBuddy',
 }
 
 export function emptyDaily(weekStart) {

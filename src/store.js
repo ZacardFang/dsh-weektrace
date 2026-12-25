@@ -28,6 +28,7 @@ import {
 import { detectSourceIds, discoverAllSources } from './sources/index.js'
 import { SOURCE_NAMES } from './sources/common.js'
 import { renderShare } from './share.js'
+import { cleanProblem, cleanRisks, describeItem } from './summary.js'
 
 const FORMAT = 1
 const HISTORY_LIMIT = 36
@@ -169,11 +170,19 @@ function reportSummary(report) {
   }
 }
 
+function withDescriptions(report) {
+  const view = structuredClone(report)
+  const decorate = (items) => (items ?? []).map((item) => ({ ...item, description: describeItem(item) }))
+  if (view.draft) view.draft.items = decorate(view.draft.items)
+  for (const entry of view.finals ?? []) entry.items = decorate(entry.items)
+  return view
+}
+
 function reportView(report) {
   const stats = liveStats(report)
   const final = latestFinal(report)
   return {
-    ...structuredClone(report),
+    ...withDescriptions(report),
     status: reportStatus(report),
     currentVersion: final?.version ?? 0,
     stats,
@@ -246,7 +255,7 @@ function normalizeLoadedState(state) {
     }]
     const migrateItem = (item) => {
       if (!item || item.origin === 'manual') return
-      if (item.id?.startsWith('auto:') && !/^auto:(?:dsh|opencode|codex|antigravity|claude-code):/.test(item.id)) {
+      if (item.id?.startsWith('auto:') && !/^auto:(?:dsh|opencode|codex|antigravity|claude-code|workbuddy):/.test(item.id)) {
         item.id = `auto:dsh:${item.id.slice(5)}`
       }
       item.source ??= item.evidence?.sessions?.[0]?.source ?? 'dsh'
@@ -625,6 +634,8 @@ export class WeektraceStore {
           project: normalizeUserText(payload.project || '我的补充', 40, '项目名'),
           status: ITEM_STATUS_SET.has(payload.status) ? payload.status : 'active',
           progress: normalizeProgress(payload.progress),
+          ...(cleanProblem(payload.problem) ? { problem: cleanProblem(payload.problem) } : {}),
+          ...(cleanRisks(payload.risks)?.length ? { risks: cleanRisks(payload.risks) } : {}),
           origin: 'manual',
           reviewStatus: 'edited',
           createdAt: stamp,
@@ -650,6 +661,8 @@ export class WeektraceStore {
           }
           if (payload.project !== undefined) items[index].project = normalizeUserText(payload.project, 40, '项目名')
           if (payload.progress !== undefined) items[index].progress = normalizeProgress(payload.progress)
+          if (payload.problem !== undefined) items[index].problem = cleanProblem(payload.problem) ?? ''
+          if (payload.risks !== undefined) items[index].risks = cleanRisks(payload.risks) ?? []
           items[index].reviewStatus = 'edited'
           items[index].reviewedAt = stamp
           items[index].updatedAt = stamp

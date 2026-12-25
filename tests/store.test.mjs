@@ -266,7 +266,9 @@ test('a concise share omits evidence, tool names, files, IDs and scanned counts'
     assert.ok(!concise.html.includes('本机会话被扫描'))
     assert.ok(concise.html.includes('简洁分享版'))
     assert.ok(concise.html.includes('给 Atlas 添上每周归档'))
-    assert.ok(concise.html.includes('已提交并推送到 GitHub'))
+    assert.ok(concise.html.includes('批量归档与历史版本'))
+    assert.ok(concise.html.includes('desc-lede'))
+    assert.ok(concise.html.includes('desc-points'))
   } finally { await tmp.cleanup() }
 })
 

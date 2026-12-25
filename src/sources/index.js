@@ -16,8 +16,9 @@ import { discoverCodex } from './codex.js'
 import { discoverAntigravity } from './antigravity.js'
 import { discoverClaudeCode } from './claude-code.js'
 import { detectPi, discoverPi } from './pi.js'
+import { detectWorkBuddy, discoverWorkBuddy } from './workbuddy.js'
 
-export const ALL_SOURCE_IDS = ['dsh', 'opencode', 'codex', 'antigravity', 'pi', 'claude-code']
+export const ALL_SOURCE_IDS = ['dsh', 'opencode', 'codex', 'antigravity', 'pi', 'claude-code', 'workbuddy']
 
 function commandExists(command, env) {
   const pathValue = env.PATH || env.Path || ''
@@ -55,6 +56,7 @@ export function detectSourceIds({ homeDir, roots = {}, env = process.env, source
     const projects = roots.claudeCode || path.join(configDir, 'projects')
     if (fs.existsSync(projects) || commandExists('claude', env)) detected.push('claude-code')
   }
+  if (requested.has('workbuddy') && detectWorkBuddy({ homeDir, root: roots.workbuddy, env })) detected.push('workbuddy')
   return detected
 }
 
@@ -123,6 +125,9 @@ export async function discoverAllSources({
   }
   if (requested.has('claude-code')) {
     jobs.push(runSource('claude-code', () => discoverClaudeCode({ ...shared, root: roots.claudeCode, env })))
+  }
+  if (requested.has('workbuddy')) {
+    jobs.push(runSource('workbuddy', () => discoverWorkBuddy({ ...shared, root: roots.workbuddy, env })))
   }
 
   const results = await Promise.all(jobs)

@@ -4,7 +4,7 @@
 
 标记是一条连续的 **W 形工作轨迹**，三个圆点是路径上的检查点：起点、转折与完成。深绿走线配荧光绿节点，在浅色、深色和 18px 的侧栏尺寸下都保持清楚。
 
-周迹是一个 DeepSeek Harness 插件：它会**探测**这台电脑上实际有哪些 coding agent，再把它们散落在本机的一周工作编成一本**可逐项审核、可追溯、可分享**的周刊。目前已适配 DSH、OpenCode、Codex、Antigravity、Pi、Claude Code，以及可扩展的来源注册表。
+周迹是一个 DeepSeek Harness 插件：它会**探测**这台电脑上实际有哪些 coding agent，再把它们散落在本机的一周工作编成一本**可逐项审核、可追溯、可分享**的周刊。目前已适配 DSH、OpenCode、Codex、Antigravity、Pi、Claude Code、WorkBuddy，以及可扩展的来源注册表。
 
 它不是又一个自动生成、直接发出的周报工具。自动整理只负责把材料放到你面前；**每一页最终写成什么样，由你确认**。
 
@@ -12,7 +12,7 @@
 
 - **自动编发**：每周一 11:00（`Asia/Shanghai` 为默认时区），发现上一个完整自然周中**所有已探测到的本机工具**里调用过工具的根会话，生成草稿，并逐项标明来自哪个工具。
 - **有据可查**：每个工作项都连着原始对话、时间范围、工具动作与改动文件。摘要只摘录助手当时的汇报，**不调用模型，不编造事实**。
-- **逐项审核**：待审、已确认、已修订三种状态；你可以改写标题与进展，也可以「补充一项」亲手记下未被发现的工作。
+- **逐项审核**：待审、已确认、已修订三种状态；每个工作项先用一句导语交代要解决的问题，再用 1、2、3 逐行列交付的能力；风险也作为同一列表里的一行，用琥珀色三角标出。这些内容都可以改写，也可以「补充一项」亲手记下未被发现的工作。
 - **真正的终稿**：定稿前必须清空待审核项；定稿后锁定，形成一个带版本号的快照。需要调整时「修订这一期」，旧版本永不被覆盖。
 - **持续成册**：每周草稿与终稿都收进「往期周迹」，按周排列，可随时回看。
 - **值得分享**：任意终稿可导出为一个**单文件、离线、无脚本**的 HTML 分享页，发给任何人直接打开。
@@ -24,7 +24,7 @@
 
 1. 打开 DSH 的 **插件 → 添加插件**。
 2. 安装源选择 **npm 官方源**。如果使用中国大陆镜像，可在镜像同步该版本后选择镜像源；提示找不到版本时改用 npm 官方源。
-3. 输入 `@zacardfang/dsh-weektrace@0.1.1`。
+3. 输入 `@zacardfang/dsh-weektrace@0.2.0`。
 4. 刷新页面，在左侧栏打开 **周迹**。
 
 npm 公共包不需要 PAT、`.npmrc` 鉴权或登录；也不需要构建步骤、额外 npm 依赖或 API Key。
@@ -46,7 +46,7 @@ cd weektrace-plugin
 npm pack --pack-destination dist
 ```
 
-把生成的 `zacardfang-dsh-weektrace-0.1.1.tgz` 发给同事，让其在 DSH **插件 → 添加插件** 中选择该文件。每个人打开后看到的是**自己本机**的会话与工作周迹，数据互不相通。
+把生成的 `zacardfang-dsh-weektrace-0.2.0.tgz` 发给同事，让其在 DSH **插件 → 添加插件** 中选择该文件。每个人打开后看到的是**自己本机**的会话与工作周迹，数据互不相通。
 
 ## 第一次使用
 
@@ -54,7 +54,7 @@ npm pack --pack-destination dist
 2. 点 **发现上周**，或者等待自动编发。草稿里每项都标记为 **待审核**。
 3. 逐项处理：
    - **确认通过**：摘要与判断符合事实，保留。
-   - **修改**：改标题、状态、项目或进展要点。保存后该项标记为 **已修订**。
+   - **修改**：改标题、状态、项目，或修订问题句、能力要点与风险项。保存后该项标记为 **已修订**。
    - **追溯证据**：展开查看来源会话、摘录、调用过的工具与改动文件；可直接 **打开会话** 回去看原文。
    - **补充一项**：写下没有出现在工具调用里的工作。
    - **重新扫描来源**：新装了一个 agent 工具，或想重新核对此前未读取的来源时使用；只**新增**尚未收进本期的工作项，已有审核与修改不会丢。
@@ -98,7 +98,7 @@ JSON 为可读格式，写入用同目录临时文件原子替换。读写失败
 
 在 **来源雷达** 里能看到本次真正探测到的工具、各自扫描了多少会话、纳入了多少项。**没有安装的工具不会作为写死的占位出现**；装好了但还没有会话的会显示「已检测到 · 暂无会话数据」。所有适配器都是**只读**。
 
-探测规则：`~/.pi/agent` 或 `PI_CODING_AGENT_DIR` 存在即视为发现 Pi（并遵循 `PI_CODING_AGENT_SESSION_DIR`、`sessionDir` 设置）；`~/.claude/projects`（或 `CLAUDE_CONFIG_DIR/projects`、PATH 上的 `claude`）存在才视为发现 Claude Code。每种工具只有命中自己的真实数据/安装标记后才进入本期来源雷达。新出现的数据在下次扫描或设置里的「重新探测并扫描本期」时加入。
+探测规则：`~/.pi/agent` 或 `PI_CODING_AGENT_DIR` 存在即视为发现 Pi（并遵循 `PI_CODING_AGENT_SESSION_DIR`、`sessionDir` 设置）；`~/.claude/projects`（或 `CLAUDE_CONFIG_DIR/projects`、PATH 上的 `claude`）存在才视为发现 Claude Code；`~/.workbuddy`（国内版）或 `~/.workbuddy-ai`（国际版）下有 `projects` 或 `workbuddy.db` 才视为发现 WorkBuddy（可用 `WORKBUDDY_CONFIG_DIR` 或 `roots.workbuddy` 覆盖）。每种工具只有命中自己的真实数据/安装标记后才进入本期来源雷达。新出现的数据在下次扫描或设置里的「重新探测并扫描本期」时加入。
 
 | 来源 | 本机位置 | 读取方式 |
 | --- | --- | --- |
@@ -108,6 +108,7 @@ JSON 为可读格式，写入用同目录临时文件原子替换。读写失败
 | Antigravity | `~/.gemini/antigravity/conversation_summaries.db` 与 `~/.gemini/antigravity/conversations/<id>.db` | summaries/FTS 中的会话正文与步骤时间；步骤库中的 user / tool 步骤和工具名 |
 | Pi | `~/.pi/agent/sessions/**/*.jsonl`（及 env / `sessionDir` 覆盖） | 会话 JSONL 的 `id`/`parentId` 树：跟随最后一个 leaf 的**活动分支**，读取 user / assistant 消息、`toolCall` 块与 `session_info` 标题；fork/side 分支不重复计数 |
 | Claude Code | `~/.claude/projects/**/*.jsonl` | 根会话 JSONL 中的 user/assistant 消息、`tool_use` / `tool_result`；`subagents` 文件夹不单列 |
+| WorkBuddy | `~/.workbuddy/projects/**/*.jsonl`（国际版 `~/.workbuddy-ai/`）+ `workbuddy.db` | 只读 `sessions` 表取标题/cwd，跳过 `transport=cloud` 和已删除会话；JSONL 的 `message` 行里 `input_text` / `output_text` / `text` 与 `tool_use` / `tool_result` 或 `function_call` / `function_call_output`；`<user_query>` 取真实诉求，`<system-reminder>` 剥离；跳过 `.file-rollback`、`editor-sdk-sandbox-ws`、`shell-snapshots` |
 
 几条规则对全部来源一致：
 
@@ -124,9 +125,11 @@ JSON 为可读格式，写入用同目录临时文件原子替换。读写失败
 - 状态为 `delivered`（已交付）、`active`（推进中）、`waiting`（待协同）、`exploring`（探索中）。自动建议只基于最后一个完成的回合与助手最后一段汇报的措辞，**只是草稿**，你可以改。
 - 自动发现的单位是**根会话**：上周内至少有一次 `tool/call` 的会话进入草稿；`origin: subagent` 或有委派深度的子 Agent 会话归入父会话，不另列工作项。纯聊天、没有工具调用的会话不计入。
 - 自动进展优先摘录会话里最近的交付式总结与最新动态，过滤「待确认 / 仍需你 / 内部实现」之类的条目。没有模型润色，所以文字保留原文风格。
+- 每个工作项的描述固定从三个角度陈述：**解决了什么问题**、**实现了什么能力**、**风险项**——面板和分享页不印这些标签：问题写成一句衬线导语；能力与风险合成一张 1、2、3 的紧凑列表，风险行不占编号、行首用琥珀色三角标出。问题摘自你当周对该任务提出的第一个真实诉求（跳过 AGENTS.md 这类注入文本与「继续 / 好的」这类跟进，并去掉「我想 / 目标」这类起手式、竞品链接与「先梳理方案」这类过程安排）；能力从进展要点里筛出交付句（去掉已提交、分支、测试通过这类过程信息，以及「待确认 / 不得 / 会误拦」这类计划与风险陈述）；风险项收集进展与助手结论里写明的限制、边界和「运行提示」。不调用模型，所以文字保留原文风格。
+- 「解决了什么问题」可手动改写（`problem`，最多 200 字，留空则恢复自动派生）；「实现了什么能力」就是可编辑的进展要点（`progress`）；「风险项」逐行写入 `risks`（最多 3 条、每行最多 220 字，留空则恢复自动派生）。
 - 手动补充项在页面里视为你已经确认的条目（`edited`）。
 - 定稿前，每个工作项必须是 `approved` 或 `edited`；没有待审核项才允许定稿。空白周也可以定稿。
-- 每条进展要点最多 6 条、每条最多 220 个字符。超出时保存会被拒绝并在编辑器里说明原因，**不会悄悄截断你的文字**。
+- 每条能力要点最多 6 条、每条最多 220 个字符；「解决了什么问题」最多 200 个字符；「风险项」最多 3 条、每条最多 220 个字符。超出时保存会被拒绝并在编辑器里说明原因，**不会悄悄截断你的文字**。
 - 如果有些会话没能读取，草稿顶部会显示警告与会话清单；定稿确认框里必须勾选「我已知悉」，才允许把这一期封存为终稿。
 
 ## 关于分享页
@@ -138,7 +141,7 @@ JSON 为可读格式，写入用同目录临时文件原子替换。读写失败
 ## 隐私与边界
 
 - **不做的事**：不调用 LLM、不联网、不上传、不修改原始会话、不代替你批准或定稿、不自动发送任何消息。
-- **能看到的**：本机 DSH 会话索引，以及上表 OpenCode、Codex、Antigravity、Claude Code 的本地会话存储。读不到的会话会成为扫描警告并跳过，不会让整期草稿失败。
+- **能看到的**：本机 DSH 会话索引，以及上表 OpenCode、Codex、Antigravity、Claude Code、WorkBuddy 的本地会话存储。读不到的会话会成为扫描警告并跳过，不会让整期草稿失败。
 - **做不到的**：无法发现从未进入这些工具会话的工作；不解析 Git 历史、邮件或未适配的 agent 工具；不自动合并语义上相关但属于不同会话/不同工具的工作项。
 - **分享链接**：分享以文件为入口（下载的 HTML）。分享页的 HTTP 地址属于本机 DSH 服务，只在本机或同一可达服务内有意义；发给别人请用下载后的 HTML。
 - 时区按 IANA 规则处理夏令时；周界为当地时间。
@@ -158,13 +161,14 @@ JSON 为可读格式，写入用同目录临时文件原子替换。读写失败
     enabled: true
     maxCatchUpWeeks: 8
     # dataDir: /absolute/path/for/weektrace-data
-    # sources: [dsh, opencode, codex, antigravity, pi, claude-code]  # 可选：缩小探测范围；默认探测全部已知适配器
+    # sources: [dsh, opencode, codex, antigravity, pi, claude-code, workbuddy]  # 可选：缩小探测范围；默认探测全部已知适配器
     # roots:
     #   opencode: /custom/opencode.db
     #   codex: [/custom/.codex/sessions, /custom/.codex/archived_sessions]
     #   antigravity: /custom/.gemini/antigravity
     #   pi: /custom/.pi/agent/sessions
     #   claudeCode: /custom/.claude/projects
+    #   workbuddy: [/custom/.workbuddy, /custom/.workbuddy-ai]
 ```
 
 通过编务台 **设置** 弹窗保存的节奏改动存在个人数据里，并从此优先。
@@ -174,7 +178,7 @@ JSON 为可读格式，写入用同目录临时文件原子替换。读写失败
 ```bash
 cd weektrace-plugin
 npm run check   # 全部 JS 语法检查
-npm test        # 29 个测试：时间 / 动态探测 / DSH / OpenCode / Codex / Pi / Antigravity / Claude Code / 存储迁移 / HTTP / 隐私
+npm test        # 45 个测试：时间 / 动态探测 / DSH / OpenCode / Codex / Pi / Antigravity / Claude Code / WorkBuddy / 存储迁移 / HTTP / 隐私
 ```
 
 没有构建步骤，也没有运行时 npm 依赖。`client.js` 直接使用浏览器模块表的 React，不引入 Harness Client 源码包。

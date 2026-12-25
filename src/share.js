@@ -1,4 +1,5 @@
 import { dateRangeForShare, addDays } from './time.js'
+import { describeItem } from './summary.js'
 
 const STATUS = {
   delivered: '已交付',
@@ -8,7 +9,7 @@ const STATUS = {
 }
 
 const WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
-const SOURCE_NAMES = { dsh: 'DSH', opencode: 'OpenCode', codex: 'Codex', antigravity: 'Antigravity', pi: 'Pi', 'claude-code': 'Claude Code' }
+const SOURCE_NAMES = { dsh: 'DSH', opencode: 'OpenCode', codex: 'Codex', antigravity: 'Antigravity', pi: 'Pi', 'claude-code': 'Claude Code', workbuddy: 'WorkBuddy' }
 
 function sourceOf(value) {
   return value && SOURCE_NAMES[value] ? value : 'dsh'
@@ -132,6 +133,15 @@ function rhythmHtml(stats, omitEvidence) {
     </section>`
 }
 
+/** 简洁分享版里，把「见 path/to/file.ts」这类文件路径引用去掉。 */
+function redactPathRefs(text) {
+  return String(text)
+    .replace(/[。；]?\s*(?:见|详见|参考)\s*[\w./-]+\.(?:[a-z]{1,5})(?:、[\w./-]+)*…?$/u, '')
+    .replace(/\b[\w.-]+\/[\w./-]+\.[a-z]{1,5}\b/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}
+
 function itemsHtml(items, timezone, omitEvidence) {
   if (!items.length) {
     return `
@@ -151,7 +161,13 @@ function itemsHtml(items, timezone, omitEvidence) {
     const meta = item.origin === 'manual'
       ? '本人补充 · 未关联会话'
       : `${escapeHtml(item.project || '本机')} · ${stats.turns ?? 0} 轮协作 · ${stats.toolCalls ?? 0} 次工具 · ${stats.filesModified ?? 0} 个改动文件`
-    const progress = (item.progress ?? []).map((line) => `<li>${escapeHtml(line)}</li>`).join('')
+    const description = describeItem(item)
+    const capabilities = description.capabilities ?? []
+    const risks = (description.risks ?? []).map((line) => (omitEvidence ? redactPathRefs(line) : line))
+    const riskIcon = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l9.1 15.8H2.9z"/><path d="M12 9.6v4.4"/><path d="M12 16.9v.1"/></svg>'
+    const points = capabilities.map((line) => `<li>${escapeHtml(line)}</li>`).join('')
+    const riskPoints = risks.map((line) => `<li class="desc-risk"><span class="desc-sr">风险项</span><span class="desc-risk-mark" aria-hidden="true">${riskIcon}</span><span>${escapeHtml(line)}</span></li>`).join('')
+    const problem = description.problem ? `<p class="desc-lede">${escapeHtml(description.problem)}</p>` : ''
     const evidence = item.origin === 'manual' || omitEvidence ? '' : evidenceHtml({ ...item, evidence: { ...(item.evidence ?? {}), timezone } })
     const source = item.source || item.evidence?.sessions?.[0]?.source
     const sourceTag = !omitEvidence && item.origin !== 'manual' && source ? sourceBadge(source) : ''
@@ -165,7 +181,10 @@ function itemsHtml(items, timezone, omitEvidence) {
             <span class="item-meta">${meta}</span>
           </header>
           <h3>${escapeHtml(item.title)}</h3>
-          <ul class="progress">${progress}</ul>
+          <div class="desc">
+            ${problem}
+            ${points || riskPoints ? `<ol class="desc-points">${points}${riskPoints}</ol>` : '<p class="desc-empty">暂未记录</p>'}
+          </div>
           ${evidence}
         </div>
       </article>`
@@ -291,11 +310,19 @@ h1{font-family:"Iowan Old Style","Baskerville","Songti SC","STSong",serif;font-s
 .source-antigravity i{background:#7864d5}
 .source-pi i{background:#b77734}
 .source-claude-code i{background:#b56b4d}
+.source-workbuddy i{background:#4b78e8}
 .item-meta{font:500 10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.03em;color:var(--muted)}
 .item h3{font-family:"Iowan Old Style","Baskerville","Songti SC","STSong",serif;font-size:clamp(27px,3vw,38px);line-height:1.25;font-weight:600;letter-spacing:-.035em;margin-bottom:18px;text-wrap:balance}
-.progress{list-style:none;padding:0;margin:0 0 25px;display:flex;flex-direction:column;gap:11px}
-.progress li{position:relative;padding-left:22px;font-size:15px;line-height:1.72;color:color-mix(in srgb,var(--ink) 87%,var(--muted))}
-.progress li:before{content:"";position:absolute;left:0;top:.72em;width:9px;height:2px;background:var(--ember);border-radius:2px}
+.desc{margin:0 0 22px;display:flex;flex-direction:column;gap:12px}
+.desc-lede{margin:0;font-family:"Iowan Old Style","Baskerville","Songti SC","STSong",serif;font-size:18px;line-height:1.62;letter-spacing:-.005em;color:color-mix(in srgb,var(--ink) 82%,var(--muted))}
+.desc-points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:wt-pt}
+.desc-points li{counter-increment:wt-pt;position:relative;padding-left:27px;font-size:15px;line-height:1.68;color:color-mix(in srgb,var(--ink) 87%,var(--muted));overflow-wrap:anywhere}
+.desc-points li:before{content:counter(wt-pt) ".";position:absolute;left:0;top:0;width:20px;font-family:"Iowan Old Style","Baskerville","Songti SC",serif;font-size:15px;line-height:1.68;color:var(--ember);font-variant-numeric:tabular-nums}
+.desc-points li.desc-risk{counter-increment:none}
+.desc-points li.desc-risk:before{content:none}
+.desc-risk-mark{position:absolute;left:0;top:5px;display:inline-flex;color:var(--ember)}
+.desc-empty{margin:0;color:var(--muted);font-size:15px;line-height:1.68}
+.desc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .evidence{border-top:1px dashed var(--line);padding-top:16px}
 .evidence summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;font-size:12px;font-weight:650}
 .evidence summary::-webkit-details-marker{display:none}
